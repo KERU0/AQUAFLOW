@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AQUAFLOW | Community Water Refilling Station Management System</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- ======================================================
+         HERO FRONT PAGE WITH RAIN DROPS & FLOWING WAVES
+         ====================================================== -->
+    <header id="frontpage" class="hero-page">
+        <div class="water-bg-layer" aria-hidden="true">
+            <div id="rainLayer" class="rain-layer"></div>
+            <svg class="flow-svg flow-svg-back" viewBox="0 0 1440 320" preserveAspectRatio="none">
+                <path fill="rgba(15, 52, 96, 0.55)" d="M0,192L48,181.3C96,171,192,149,288,160C384,171,480,213,576,218.7C672,224,768,192,864,170.7C960,149,1056,139,1152,154.7C1248,171,1344,213,1392,234.7L1440,256L1440,320L0,320Z"></path>
+            </svg>
+            <svg class="flow-svg flow-svg-mid" viewBox="0 0 1440 320" preserveAspectRatio="none">
+                <path fill="rgba(0, 168, 232, 0.16)" d="M0,128L60,144C120,160,240,192,360,186.7C480,181,600,139,720,128C840,117,960,139,1080,160C1200,181,1320,203,1380,213.3L1440,224L1440,320L0,320Z"></path>
+            </svg>
+            <svg class="flow-svg flow-svg-front" viewBox="0 0 1440 320" preserveAspectRatio="none">
+                <path fill="rgba(0, 168, 232, 0.28)" d="M0,224L80,213.3C160,203,320,181,480,186.7C640,192,800,224,960,229.3C1120,235,1280,213,1360,202.7L1440,192L1440,320L0,320Z"></path>
+            </svg>
+        </div>
+
+        <div class="hero-overlay">
+            <div class="hero-inner">
+                <nav class="hero-topbar">
+                    <a href="#frontpage" class="hero-brand" onclick="showFrontPage(); return false;">AQUAFLOW</a>
+                    <div class="hero-links">
+                        <button type="button" class="hero-link-btn" onclick="openAppAt('dashboard')">Dashboard</button>
+                        <button type="button" class="hero-link-btn" onclick="openAppAt('orders')">Orders</button>
+                        <button type="button" class="hero-link-btn" onclick="openAppAt('products')">Prices</button>
+                        <button type="button" class="hero-link-btn" onclick="openAppAt('reports')">Reports</button>
+                    </div>
+                    <div class="hero-meta">
+                        <div>+63 917 000 1111</div>
+                        <div>Mon–Sat, 7:00 a.m. – 7:00 p.m.</div>
+                    </div>
+                </nav>
+
+                <div class="hero-content">
+                    <h1>Community water refilling<br>station management system</h1>
+                    <p class="hero-subtitle">
+                        Organize customers, water products, deliveries, payments, and daily/monthly sales in one database.
+                    </p>
+                    <div class="hero-cta-group">
+                        <button type="button" class="hero-btn-primary" onclick="openAppAt('dashboard')">Open Dashboard</button>
+                        <button type="button" class="hero-btn-secondary" onclick="openAppAt('orders')">New Order</button>
+                    </div>
+                </div>
+
+                <button type="button" class="hero-scroll-cue" onclick="openAppAt('dashboard')" aria-label="Enter system">
+                    <span>&#8964;</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ======================================================
+         MAIN MANAGEMENT WORKSPACE
+         ====================================================== -->
+    <div id="appWorkspace" class="app-container hidden">
+        <aside class="sidebar">
+            <button type="button" class="brand brand-btn" onclick="showFrontPage()" title="Back to Front Page">
+                <div class="logo-icon">AF</div>
+                <div>
+                    <h2>AQUAFLOW</h2>
+                    <span>Station Database</span>
+                </div>
+            </button>
+
+            <div class="role-switcher">
+                <label for="userRole">Active User Role:</label>
+                <select id="userRole" onchange="applyRolePermissions()">
+                    <option value="Owner/Manager">Owner / Manager</option>
+                    <option value="Staff">Staff</option>
+                    <option value="Delivery Staff">Delivery Staff</option>
+                    <option value="Cashier">Cashier</option>
+                </select>
+            </div>
+
+            <nav class="nav-menu">
+                <button class="nav-btn active" data-target="dashboard">Dashboard</button>
+                <button class="nav-btn" data-target="orders">Orders &amp; POS</button>
+                <button class="nav-btn" data-target="deliveries">Delivery Tracking</button>
+                <button class="nav-btn" data-target="payments">Payments</button>
+                <button class="nav-btn" data-target="customers">Customers</button>
+                <button class="nav-btn" data-target="products">Products</button>
+                <button class="nav-btn" data-target="employees">Employees</button>
+                <button class="nav-btn" data-target="reports">System Reports</button>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="water-strip" aria-hidden="true"></div>
+
+            <header class="topbar">
+                <div>
+                    <h1 id="pageTitle">Dashboard</h1>
+                    <p id="pageHint" class="page-hint">Overview of sales, deliveries, unpaid balances, and containers.</p>
+                </div>
+                <div class="date-badge" id="currentDate"></div>
+            </header>
+
+            <!-- 1. DASHBOARD -->
+            <section id="dashboard" class="view-section active">
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <h3>Today's Collected Sales</h3>
+                        <p class="kpi-value" id="kpiDailySales">₱0.00</p>
+                    </div>
+                    <div class="kpi-card">
+                        <h3>Pending Deliveries</h3>
+                        <p class="kpi-value warning" id="kpiPendingDeliveries">0</p>
+                    </div>
+                    <div class="kpi-card">
+                        <h3>Unpaid / Partial Orders</h3>
+                        <p class="kpi-value danger" id="kpiUnpaidOrders">0</p>
+                    </div>
+                    <div class="kpi-card">
+                        <h3>Containers Sold</h3>
+                        <p class="kpi-value" id="kpiContainersSold">0</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header-row">
+                        <h3>Recent Orders &amp; Status</h3>
+                        <button type="button" class="btn primary small" onclick="navigateTo('orders')">+ Create Order</button>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Total</th>
+                                <th>Order Status</th>
+                                <th>Delivery Status</th>
+                                <th>Payment Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentActivityTable"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 2. ORDERS & POS -->
+            <section id="orders" class="view-section">
+                <div class="two-col-grid">
+                    <div class="card">
+                        <h3>Create Customer Order</h3>
+                        <form id="orderForm">
+                            <div class="form-group">
+                                <label>Customer</label>
+                                <select id="orderCustomer" required onchange="autoFillAddress()"></select>
+                            </div>
+                            <div class="form-group">
+                                <label>Delivery Address</label>
+                                <input type="text" id="orderAddress" required>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Water Product</label>
+                                    <select id="orderProduct"></select>
+                                </div>
+                                <div class="form-group small">
+                                    <label>Qty</label>
+                                    <input type="number" id="orderQty" value="1" min="1">
+                                </div>
+                                <button type="button" class="btn secondary" onclick="addCartItem()">+ Add</button>
+                            </div>
+
+                            <table class="data-table mini">
+                                <thead>
+                                    <tr>
+                                        <th>Product</th>
+                                        <th>Price</th>
+                                        <th>Qty</th>
+                                        <th>Subtotal</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cartTableBody"></tbody>
+                            </table>
+
+                            <div class="total-bar">
+                                Total Amount: <strong id="cartTotal">₱0.00</strong>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Processed By</label>
+                                    <select id="orderEmployee" required></select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Delivery Rider</label>
+                                    <select id="orderDeliveryRider" required></select>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Payment Method</label>
+                                    <select id="orderPaymentMethod" required></select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Payment Status</label>
+                                    <select id="orderInitialPayment">
+                                        <option value="Unpaid">Unpaid</option>
+                                        <option value="Paid">Paid</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Delivery Remarks</label>
+                                <input type="text" id="orderRemarks" placeholder="e.g., Gate code, deliver before noon">
+                            </div>
+                            <button type="submit" class="btn primary full">Submit Order</button>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <h3>Order Records</h3>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Date</th>
+                                    <th>Customer</th>
+                                    <th>Items</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ordersTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. DELIVERY TRACKING -->
+            <section id="deliveries" class="view-section">
+                <div class="card">
+                    <h3>Delivery Schedule &amp; Tracking</h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Del. ID</th>
+                                <th>Order ID</th>
+                                <th>Customer &amp; Address</th>
+                                <th>Assigned Rider</th>
+                                <th>Delivery Date</th>
+                                <th>Remarks</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="deliveriesTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 4. PAYMENTS -->
+            <section id="payments" class="view-section">
+                <div class="card">
+                    <h3>Payment Records &amp; Ledger</h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Pay ID</th>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Method</th>
+                                <th>Total Due</th>
+                                <th>Amount Paid</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="paymentsTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 5. CUSTOMERS -->
+            <section id="customers" class="view-section">
+                <div class="two-col-grid">
+                    <div class="card">
+                        <h3>Add New Customer</h3>
+                        <form id="customerForm">
+                            <div class="form-group">
+                                <label>Customer Name</label>
+                                <input type="text" id="custName" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Contact Number</label>
+                                <input type="text" id="custContact" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Address</label>
+                                <input type="text" id="custAddress" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Customer Type</label>
+                                <select id="custType">
+                                    <option value="Residential">Residential</option>
+                                    <option value="Commercial">Commercial</option>
+                                    <option value="Walk-in">Walk-in</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn primary full">Save Customer</button>
+                        </form>
+                    </div>
+                    <div class="card">
+                        <h3>Customer Master List</h3>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Contact</th>
+                                    <th>Address</th>
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="customersTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6. PRODUCTS -->
+            <section id="products" class="view-section">
+                <div class="two-col-grid">
+                    <div class="card">
+                        <h3>Add Water Product</h3>
+                        <form id="productForm">
+                            <div class="form-group">
+                                <label>Product Name</label>
+                                <input type="text" id="prodName" required placeholder="e.g., Alkaline Water Refill">
+                            </div>
+                            <div class="form-group">
+                                <label>Container Type</label>
+                                <select id="prodContainer">
+                                    <option value="Refill Only">Refill Only</option>
+                                    <option value="5-Gallon Slim">5-Gallon Slim</option>
+                                    <option value="5-Gallon Round">5-Gallon Round</option>
+                                    <option value="1-Gallon Bottle">1-Gallon Bottle</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Price (₱)</label>
+                                <input type="number" step="0.01" id="prodPrice" required>
+                            </div>
+                            <button type="submit" class="btn primary full">Add Product</button>
+                        </form>
+                    </div>
+                    <div class="card">
+                        <h3>Product Catalog</h3>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Product Name</th>
+                                    <th>Container Type</th>
+                                    <th>Price</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 7. EMPLOYEES -->
+            <section id="employees" class="view-section">
+                <div class="two-col-grid">
+                    <div class="card">
+                        <h3>Add Employee</h3>
+                        <form id="employeeForm">
+                            <div class="form-group">
+                                <label>Employee Name</label>
+                                <input type="text" id="empName" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Position</label>
+                                <select id="empPosition">
+                                    <option value="Staff">Staff</option>
+                                    <option value="Delivery Staff">Delivery Staff</option>
+                                    <option value="Cashier">Cashier</option>
+                                    <option value="Owner/Manager">Owner/Manager</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Contact Number</label>
+                                <input type="text" id="empContact" required>
+                            </div>
+                            <button type="submit" class="btn primary full">Save Employee</button>
+                        </form>
+                    </div>
+                    <div class="card">
+                        <h3>Employee Directory</h3>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Position</th>
+                                    <th>Contact</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="employeesTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 8. REPORTS -->
+            <section id="reports" class="view-section">
+                <div class="card">
+                    <div class="report-controls">
+                        <label for="reportSelector"><strong>Select System Report:</strong></label>
+                        <select id="reportSelector" onchange="generateSelectedReport()">
+                            <option value="dailySales">1. Daily Sales Report</option>
+                            <option value="monthlySales">2. Monthly Sales Report</option>
+                            <option value="customerHistory">3. Customer Order History</option>
+                            <option value="pendingDelivery">4. Pending Delivery Report</option>
+                            <option value="completedDelivery">5. Completed Delivery Report</option>
+                            <option value="paymentReport">6. Payment Report</option>
+                            <option value="bestSelling">7. Best-Selling Water Product Report</option>
+                        </select>
+                        <button class="btn secondary" onclick="window.print()">Print Report</button>
+                    </div>
+                    <div id="reportOutput" class="report-output"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        (function initRainDrops() {
+            const layer = document.getElementById("rainLayer");
+            if (!layer) return;
+            const dropCount = 55;
+            const fragment = document.createDocumentFragment();
+            for (let i = 0; i < dropCount; i++) {
+                const drop = document.createElement("span");
+                drop.className = "rain-drop";
+                drop.style.left = `${Math.random() * 100}%`;
+                drop.style.height = `${14 + Math.random() * 24}px`;
+                drop.style.opacity = `${0.14 + Math.random() * 0.32}`;
+                drop.style.animationDuration = `${0.75 + Math.random() * 0.85}s`;
+                drop.style.animationDelay = `${-Math.random() * 2}s`;
+                fragment.appendChild(drop);
+            }
+            layer.appendChild(fragment);
+        })();
+    </script>
+    <script src="app.js"></script>
+</body>
+</html>
